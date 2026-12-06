@@ -8,19 +8,19 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 
 @Repository
-public interface AtendimentoRepository extends MongoRepository<Atendimento, String> {
+public interface AtendimentoRepository extends MongoRepository<Atendimento, Long> {
     List<Atendimento> findBySituacaoIn(List<SituacaoConsulta> situacoes);
     List<Atendimento> findBySituacao(SituacaoConsulta situacao);
 
     
     boolean existsByProfissionalResponsavelIdAndDataHoraAndSituacaoIn(
-        String profissionalId,
+        Long profissionalId,
         LocalDateTime dataHora,
         List<SituacaoConsulta> situacoes
     );
 
     boolean existsByPacienteIdAndDataHoraAndSituacaoIn(
-        String pacienteId,
+        Long pacienteId,
         LocalDateTime dataHora,
         List<SituacaoConsulta> situacoes
     );

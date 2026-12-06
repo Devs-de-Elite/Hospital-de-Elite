@@ -10,7 +10,7 @@ import com.elite.hospital.enums.SituacaoInternacao;
 @Document(collection = "internacoes")
 public class Internacao {
     @Id
-    private String id;
+    private Long id;
     @DBRef
     private Paciente paciente;
     @DBRef
@@ -23,11 +23,11 @@ public class Internacao {
     private String observacoes;
     private SituacaoInternacao situacao;
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

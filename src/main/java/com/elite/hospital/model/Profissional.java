@@ -19,7 +19,7 @@ import com.fasterxml.jackson.annotation.OptBoolean;
 public abstract class Profissional {
 
     @Id
-    private String id;
+    private Long id;
     private String nome;
     @Indexed(unique = true)
     private String registroProfissional; // CRM
@@ -39,17 +39,18 @@ public abstract class Profissional {
 
     protected void validarResponsabilidade(Atendimento atendimento) {
         Profissional responsavel = atendimento.getProfissionalResponsavel();
-        if (responsavel != this && (id == null || responsavel == null || !id.equals(responsavel.getId()))) {
+        Long novoID = id;
+        if (responsavel != this && (novoID == null || responsavel == null || !novoID.equals(responsavel.getId()))) {
             throw new RuntimeException("O profissional não é responsável por este atendimento.");
         }
         atendimento.validarCondicoes();
     }
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

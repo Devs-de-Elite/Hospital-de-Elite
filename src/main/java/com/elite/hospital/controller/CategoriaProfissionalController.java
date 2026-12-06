@@ -41,8 +41,8 @@ public class CategoriaProfissionalController {
     }
 
     @PostMapping("/{id}/encaminhamentos")
-    public ResponseEntity<MedicoEspecialista> encaminhar(@PathVariable String id,
-            @RequestParam String pacienteId, @RequestParam Especialidade especialidade) {
+    public ResponseEntity<MedicoEspecialista> encaminhar(@PathVariable long id,
+            @RequestParam long pacienteId, @RequestParam Especialidade especialidade) {
         return ResponseEntity.ok(profissionalService.encaminhar(id, pacienteId, especialidade));
     }
 
@@ -62,7 +62,7 @@ public class CategoriaProfissionalController {
     }
 
     @GetMapping("/cirurgioes/{id}/procedimentos")
-    public List<ProcedimentoCirurgico> procedimentosRealizados(@PathVariable String id) {
+    public List<ProcedimentoCirurgico> procedimentosRealizados(@PathVariable long id) {
         return procedimentoService.listarRealizados(id);
     }
 }

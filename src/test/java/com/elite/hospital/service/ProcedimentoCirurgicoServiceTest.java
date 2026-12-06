@@ -32,6 +32,9 @@ import com.elite.hospital.repository.ProfissionalRepository;
 class ProcedimentoCirurgicoServiceTest {
 
     @Mock
+    private AtendimentoService atendimentoService;
+    
+    @Mock
     private ProcedimentoCirurgicoRepository procedimentoRepository;
 
     @Mock

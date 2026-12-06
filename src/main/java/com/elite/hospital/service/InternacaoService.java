@@ -24,7 +24,7 @@ public class InternacaoService {
     public List<Internacao> listarTodas() {
         return internacaoRepository.findAll();
     }
-    public Internacao internar(Internacao internacao, String pacienteId, String profissionalId, String quartoId) {
+    public Internacao internar(Internacao internacao, Long pacienteId, Long profissionalId, Long quartoId) {
         if (internacao.getId() != null || internacao.getDataAlta() != null
                 || (internacao.getSituacao() != null && internacao.getSituacao() != SituacaoInternacao.ATIVA)) {
             throw new RuntimeException("Uma nova internação deve iniciar ativa e sem alta.");
@@ -44,7 +44,7 @@ public class InternacaoService {
         internacao.setSituacao(SituacaoInternacao.ATIVA);
         return internacaoRepository.save(internacao);
     }
-    public Internacao registrarAlta(String id, LocalDate dataAlta) {
+    public Internacao registrarAlta(Long id, LocalDate dataAlta) {
         Internacao internacao = internacaoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Internação não encontrada!"));
         internacao.registrarAlta(dataAlta);

@@ -9,18 +9,18 @@ import com.elite.hospital.enums.TipoQuarto;
 @Document(collection = "quartos")
 public class Quarto {
     @Id
-    private String id;
+    private Long id;
     @Indexed(unique = true)
     private int numero;
     private int andar;
     private int capacidadeMax;
     private TipoQuarto tipo;
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

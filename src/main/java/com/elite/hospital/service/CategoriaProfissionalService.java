@@ -40,7 +40,7 @@ public class CategoriaProfissionalService {
         return profissionalRepository.save(profissional);
     }
 
-    public MedicoEspecialista encaminhar(String clinicoId, String pacienteId, Especialidade especialidade) {
+    public MedicoEspecialista encaminhar(Long clinicoId, Long pacienteId, Especialidade especialidade) {
         Profissional profissional = profissionalRepository.findById(clinicoId)
                 .orElseThrow(() -> new RuntimeException("Profissional não encontrado!"));
         if (!(profissional instanceof MedicoClinicoGeral clinico)) {
@@ -52,7 +52,8 @@ public class CategoriaProfissionalService {
     }
 
     public MedicoEspecialista cadastrarEspecialista(MedicoEspecialista especialista) {
-        if (especialista.getId() != null) {
+        Long especialistaID = especialista.getId();
+        if (especialistaID != null) {
             throw new RuntimeException("Um novo profissional não deve informar ID.");
         }
         if (especialista.getEspecialidade() == null) {

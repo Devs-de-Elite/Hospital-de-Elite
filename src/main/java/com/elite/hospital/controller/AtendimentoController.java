@@ -35,14 +35,14 @@ public class AtendimentoController {
     
     @PostMapping
     public ResponseEntity<Atendimento> marcarAtendimento(@RequestBody Atendimento atendimento,
-            @RequestParam String pacienteId, @RequestParam String profissionalId) {
+            @RequestParam long pacienteId, @RequestParam long profissionalId) {
         Atendimento novoAtendimento = atendimentoService.marcarAtendimento(atendimento, pacienteId, profissionalId);
         return ResponseEntity.ok(novoAtendimento);
     }
 
     @PatchMapping("/{id}/situacao")
     public ResponseEntity<Atendimento> atualizarSituacao(
-            @PathVariable String id, 
+            @PathVariable long id, 
             @RequestParam SituacaoConsulta novaSituacao) {
         
         Atendimento atendimentoAtualizado = atendimentoService.atualizarSituacao(id, novaSituacao);
@@ -50,7 +50,7 @@ public class AtendimentoController {
     }
 
     @PatchMapping("/{id}/observacoes")
-    public ResponseEntity<Atendimento> adicionarObservacao(@PathVariable String id, @RequestBody Map<String, String> payload) {
+    public ResponseEntity<Atendimento> adicionarObservacao(@PathVariable long id, @RequestBody Map<String, String> payload) {
         
         String texto = payload.get("observacoes");
         

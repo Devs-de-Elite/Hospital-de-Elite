@@ -9,7 +9,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ProcedimentoCirurgicoRepository extends MongoRepository<ProcedimentoCirurgico, String> {
+public interface ProcedimentoCirurgicoRepository extends MongoRepository<ProcedimentoCirurgico, Long> {
 
     List<ProcedimentoCirurgico> findByProfissionalResponsavelAndSituacao(Profissional cirurgiao, SituacaoConsulta situacao);
+    List<ProcedimentoCirurgico> findByProfissionalResponsavelIdAndSituacao(Long cirurgiaoId, SituacaoConsulta situacao);
 }

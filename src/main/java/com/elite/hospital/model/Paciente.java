@@ -7,7 +7,7 @@ import java.time.LocalDate;
 @Document(collection = "pacientes")
 public class Paciente{
     @Id 
-    private String id;
+    private Long id;
 
     private String nome;
     @Indexed(unique = true)
@@ -17,11 +17,11 @@ public class Paciente{
     private String endereco;
     private String email;
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

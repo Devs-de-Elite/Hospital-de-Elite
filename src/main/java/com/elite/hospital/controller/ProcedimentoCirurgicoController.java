@@ -23,24 +23,24 @@ public class ProcedimentoCirurgicoController {
 
     @PostMapping
     public ResponseEntity<ProcedimentoCirurgico> marcar(@RequestBody ProcedimentoCirurgico procedimento,
-                                                        @RequestParam String pacienteId,
-                                                        @RequestParam String cirurgiaoId) {
+                                                        @RequestParam long pacienteId,
+                                                        @RequestParam long cirurgiaoId) {
         return ResponseEntity.ok(service.marcarProcedimento(procedimento, pacienteId, cirurgiaoId));
     }
 
     @PatchMapping("/{id}/iniciar")
-    public ResponseEntity<ProcedimentoCirurgico> iniciar(@PathVariable String id) {
+    public ResponseEntity<ProcedimentoCirurgico> iniciar(@PathVariable long id) {
         return ResponseEntity.ok(service.iniciar(id));
     }
 
     @PatchMapping("/{id}/concluir")
-    public ResponseEntity<ProcedimentoCirurgico> concluir(@PathVariable String id,
+    public ResponseEntity<ProcedimentoCirurgico> concluir(@PathVariable long id,
                                                           @RequestParam(required = false) String observacoesPosOperatorias) {
         return ResponseEntity.ok(service.concluir(id, observacoesPosOperatorias));
     }
 
     @PatchMapping("/{id}/cancelar")
-    public ResponseEntity<ProcedimentoCirurgico> cancelar(@PathVariable String id) {
+    public ResponseEntity<ProcedimentoCirurgico> cancelar(@PathVariable long id) {
         return ResponseEntity.ok(service.cancelar(id));
     }
 }

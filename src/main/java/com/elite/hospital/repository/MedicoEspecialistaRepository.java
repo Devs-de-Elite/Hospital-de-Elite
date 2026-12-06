@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface MedicoEspecialistaRepository extends MongoRepository<MedicoEspecialista, String> {
+public interface MedicoEspecialistaRepository extends MongoRepository<MedicoEspecialista, Long> {
 
     List<MedicoEspecialista> findByEspecialidadeAndDisponivelTrue(Especialidade especialidade);
     List<MedicoEspecialista> findByDisponivelTrue();

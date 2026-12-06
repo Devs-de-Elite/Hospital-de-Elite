@@ -22,12 +22,12 @@ public class InternacaoController {
 
     @PostMapping
     public ResponseEntity<Internacao> internar(@RequestBody Internacao internacao,
-            @RequestParam String pacienteId, @RequestParam String profissionalId, @RequestParam String quartoId) {
+            @RequestParam long pacienteId, @RequestParam long profissionalId, @RequestParam long quartoId) {
         return ResponseEntity.ok(internacaoService.internar(internacao, pacienteId, profissionalId, quartoId));
     }
 
     @PatchMapping("/{id}/alta")
-    public ResponseEntity<Internacao> registrarAlta(@PathVariable String id, @RequestParam LocalDate dataAlta) {
+    public ResponseEntity<Internacao> registrarAlta(@PathVariable long id, @RequestParam LocalDate dataAlta) {
         return ResponseEntity.ok(internacaoService.registrarAlta(id, dataAlta));
     }
 }

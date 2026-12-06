@@ -7,7 +7,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface InternacaoRepository extends MongoRepository<Internacao, String> {
-    long countByQuartoAndSituacao(Quarto quarto, SituacaoInternacao situacao);
-    long countByQuartoIdAndSituacao(String quartoId, SituacaoInternacao situacao);
+public interface InternacaoRepository extends MongoRepository<Internacao, Long> {
+    Long countByQuartoIdAndSituacao(Long quartoId, SituacaoInternacao situacao);
 }
