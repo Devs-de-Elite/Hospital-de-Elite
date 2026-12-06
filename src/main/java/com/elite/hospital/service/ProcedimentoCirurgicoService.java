@@ -26,6 +26,9 @@ public class ProcedimentoCirurgicoService {
     @Autowired
     private ProfissionalRepository profissionalRepository;
 
+    @Autowired
+    private AtendimentoService atendimentoService;
+
     public List<ProcedimentoCirurgico> listarTodos() {
         return procedimentoRepository.findAll();
     }
@@ -60,6 +63,9 @@ public class ProcedimentoCirurgicoService {
         } else if (procedimento.getSituacao() != SituacaoConsulta.AGENDADA) {
             throw new RuntimeException("Um novo atendimento deve começar como AGENDADA.");
         }
+
+        atendimentoService.validarDisponibilidade(procedimento);
+
         return procedimentoRepository.save(procedimento);
     }
 

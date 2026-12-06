@@ -9,4 +9,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface InternacaoRepository extends MongoRepository<Internacao, String> {
     long countByQuartoAndSituacao(Quarto quarto, SituacaoInternacao situacao);
+    long countByQuartoIdAndSituacao(String quartoId, SituacaoInternacao situacao);
 }
