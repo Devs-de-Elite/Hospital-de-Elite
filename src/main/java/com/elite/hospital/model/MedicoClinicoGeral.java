@@ -1,11 +1,10 @@
 package com.elite.hospital.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.elite.hospital.enums.Especialidade;
 import com.elite.hospital.enums.SituacaoConsulta;
-import jakarta.persistence.Entity;
 import java.util.ArrayList;
-
-@Entity
+@Document(collection = "profissionais")
 public class MedicoClinicoGeral extends Profissional {
 
     @Override

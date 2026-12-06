@@ -25,19 +25,19 @@ public class ConsultaEspecializadaController {
 
     @PostMapping
     public ResponseEntity<ConsultaEspecializada> marcar(@RequestBody ConsultaEspecializada consulta,
-                                                        @RequestParam Long pacienteId,
-                                                        @RequestParam Long profissionalId) {
+                                                        @RequestParam String pacienteId,
+                                                        @RequestParam String profissionalId) {
         return ResponseEntity.ok(service.marcarConsulta(consulta, pacienteId, profissionalId));
     }
 
     @PatchMapping("/{id}/situacao")
-    public ResponseEntity<ConsultaEspecializada> atualizarSituacao(@PathVariable Long id,
+    public ResponseEntity<ConsultaEspecializada> atualizarSituacao(@PathVariable String id,
                                                                    @RequestParam SituacaoConsulta novaSituacao) {
         return ResponseEntity.ok(service.atualizarSituacao(id, novaSituacao));
     }
 
     @PatchMapping("/{id}/observacoes")
-    public ResponseEntity<ConsultaEspecializada> registrarObservacoes(@PathVariable Long id,
+    public ResponseEntity<ConsultaEspecializada> registrarObservacoes(@PathVariable String id,
                                                                       @RequestBody Map<String, String> payload) {
         return ResponseEntity.ok(service.registrarObservacoes(id, payload.get("observacoes")));
     }

@@ -6,7 +6,6 @@ import com.elite.hospital.enums.SituacaoInternacao;
 import com.elite.hospital.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -24,9 +23,7 @@ public class InternacaoService {
     public List<Internacao> listarTodas() {
         return internacaoRepository.findAll();
     }
-
-    @Transactional
-    public Internacao internar(Internacao internacao, Long pacienteId, Long profissionalId, Long quartoId) {
+    public Internacao internar(Internacao internacao, String pacienteId, String profissionalId, String quartoId) {
         if (internacao.getId() != null || internacao.getDataAlta() != null
                 || (internacao.getSituacao() != null && internacao.getSituacao() != SituacaoInternacao.ATIVA)) {
             throw new RuntimeException("Uma nova internação deve iniciar ativa e sem alta.");
@@ -38,7 +35,7 @@ public class InternacaoService {
         Quarto quarto = quartoRepository.findById(quartoId)
                 .orElseThrow(() -> new RuntimeException("Quarto não encontrado!"));
         quarto.validarCondicoes();
-        if (!quarto.possuiVaga(internacaoRepository.countByQuartoIdAndSituacao(quartoId, SituacaoInternacao.ATIVA))) {
+        if (!quarto.possuiVaga(internacaoRepository.countByQuartoAndSituacao(quarto, SituacaoInternacao.ATIVA))) {
             throw new RuntimeException("O quarto não possui vaga.");
         }
         internacao.setQuarto(quarto);
@@ -46,9 +43,7 @@ public class InternacaoService {
         internacao.setSituacao(SituacaoInternacao.ATIVA);
         return internacaoRepository.save(internacao);
     }
-
-    @Transactional
-    public Internacao registrarAlta(Long id, LocalDate dataAlta) {
+    public Internacao registrarAlta(String id, LocalDate dataAlta) {
         Internacao internacao = internacaoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Internação não encontrada!"));
         internacao.registrarAlta(dataAlta);

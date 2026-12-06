@@ -25,7 +25,7 @@ public class QuartoController {
     }
 
     @GetMapping("/{id}/ocupacao")
-    public long ocupacaoAtual(@PathVariable Long id) {
+    public long ocupacaoAtual(@PathVariable String id) {
         return quartoService.ocupacaoAtual(id);
     }
 }

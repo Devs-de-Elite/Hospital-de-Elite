@@ -1,14 +1,10 @@
 package com.elite.hospital.model;
 
+
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.elite.hospital.enums.PrioridadeAtendimento;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
-
-@Entity
+@Document(collection = "atendimentos")
 public class AtendimentoEmergencia extends Atendimento {
-
-    @Enumerated(EnumType.STRING)
     private PrioridadeAtendimento prioridade;
 
     public PrioridadeAtendimento getPrioridade() {

@@ -1,7 +1,11 @@
 package com.elite.hospital.model;
 
-import jakarta.persistence.*;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.OptBoolean;
 
@@ -11,14 +15,13 @@ import com.fasterxml.jackson.annotation.OptBoolean;
     @JsonSubTypes.Type(value = MedicoEspecialista.class, name = "ESPECIALISTA"),
     @JsonSubTypes.Type(value = Cirurgiao.class, name = "CIRURGIAO")
 })
-@Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+@Document(collection = "profissionais")
 public abstract class Profissional {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     private String nome;
+    @Indexed(unique = true)
     private String registroProfissional; // CRM
     private String telefone;
     private String email;
@@ -42,11 +45,11 @@ public abstract class Profissional {
         atendimento.validarCondicoes();
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

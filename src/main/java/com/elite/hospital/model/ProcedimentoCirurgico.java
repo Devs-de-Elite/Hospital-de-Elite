@@ -1,16 +1,13 @@
 package com.elite.hospital.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.elite.hospital.enums.SituacaoConsulta;
 import com.elite.hospital.enums.TipoCirurgia;
-import jakarta.persistence.*;
 import java.time.LocalDateTime;
-
-@Entity
+@Document(collection = "atendimentos")
 public class ProcedimentoCirurgico extends Atendimento {
 
     private String descricao;
-
-    @Enumerated(EnumType.STRING)
     private TipoCirurgia tipoCirurgia;
 
     private String observacoesPreOperatorias;

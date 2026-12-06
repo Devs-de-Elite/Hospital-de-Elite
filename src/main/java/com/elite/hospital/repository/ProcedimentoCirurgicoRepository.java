@@ -1,14 +1,15 @@
 package com.elite.hospital.repository;
 
+import com.elite.hospital.model.Profissional;
 import com.elite.hospital.enums.SituacaoConsulta;
 import com.elite.hospital.model.ProcedimentoCirurgico;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface ProcedimentoCirurgicoRepository extends JpaRepository<ProcedimentoCirurgico, Long> {
+public interface ProcedimentoCirurgicoRepository extends MongoRepository<ProcedimentoCirurgico, String> {
 
-    List<ProcedimentoCirurgico> findByProfissionalResponsavelIdAndSituacao(Long cirurgiaoId, SituacaoConsulta situacao);
+    List<ProcedimentoCirurgico> findByProfissionalResponsavelAndSituacao(Profissional cirurgiao, SituacaoConsulta situacao);
 }

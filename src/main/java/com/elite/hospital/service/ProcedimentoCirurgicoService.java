@@ -30,7 +30,7 @@ public class ProcedimentoCirurgicoService {
         return procedimentoRepository.findAll();
     }
 
-    public List<ProcedimentoCirurgico> listarRealizados(Long cirurgiaoId) {
+    public List<ProcedimentoCirurgico> listarRealizados(String cirurgiaoId) {
         Profissional profissional = profissionalRepository.findById(cirurgiaoId)
                 .orElseThrow(() -> new RuntimeException("Cirurgião não encontrado!"));
 
@@ -38,11 +38,11 @@ public class ProcedimentoCirurgicoService {
             throw new RuntimeException("O profissional informado não é um cirurgião.");
         }
 
-        return procedimentoRepository.findByProfissionalResponsavelIdAndSituacao(
-                cirurgiaoId, SituacaoConsulta.CONCLUIDA);
+        return procedimentoRepository.findByProfissionalResponsavelAndSituacao(
+                profissional, SituacaoConsulta.CONCLUIDA);
     }
 
-    public ProcedimentoCirurgico marcarProcedimento(ProcedimentoCirurgico procedimento, Long pacienteId, Long cirurgiaoId) {
+    public ProcedimentoCirurgico marcarProcedimento(ProcedimentoCirurgico procedimento, String pacienteId, String cirurgiaoId) {
         Paciente paciente = pacienteRepository.findById(pacienteId)
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado!"));
         Profissional cirurgiao = profissionalRepository.findById(cirurgiaoId)
@@ -63,7 +63,7 @@ public class ProcedimentoCirurgicoService {
         return procedimentoRepository.save(procedimento);
     }
 
-    public ProcedimentoCirurgico iniciar(Long id) {
+    public ProcedimentoCirurgico iniciar(String id) {
         ProcedimentoCirurgico procedimento = buscar(id);
 
         procedimento.validarSituacao(SituacaoConsulta.EM_ATENDIMENTO);
@@ -73,7 +73,7 @@ public class ProcedimentoCirurgicoService {
         return procedimentoRepository.save(procedimento);
     }
 
-    public ProcedimentoCirurgico concluir(Long id, String observacoesPosOperatorias) {
+    public ProcedimentoCirurgico concluir(String id, String observacoesPosOperatorias) {
         ProcedimentoCirurgico procedimento = buscar(id);
 
         procedimento.validarSituacao(SituacaoConsulta.CONCLUIDA);
@@ -82,7 +82,7 @@ public class ProcedimentoCirurgicoService {
         return procedimentoRepository.save(procedimento);
     }
 
-    public ProcedimentoCirurgico cancelar(Long id) {
+    public ProcedimentoCirurgico cancelar(String id) {
         ProcedimentoCirurgico procedimento = buscar(id);
 
         procedimento.validarSituacao(SituacaoConsulta.CANCELADA);
@@ -90,7 +90,7 @@ public class ProcedimentoCirurgicoService {
         return procedimentoRepository.save(procedimento);
     }
 
-    private ProcedimentoCirurgico buscar(Long id) {
+    private ProcedimentoCirurgico buscar(String id) {
         return procedimentoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Procedimento não encontrado!"));
     }

@@ -28,7 +28,7 @@ public class AtendimentoService {
         return atendimentoRepository.findAll();
     }
 
-    public Atendimento marcarAtendimento(Atendimento atendimento, Long pacienteId, Long profissionalId) {
+    public Atendimento marcarAtendimento(Atendimento atendimento, String pacienteId, String profissionalId) {
         if (atendimento.getId() != null) {
             throw new RuntimeException("Um novo atendimento não deve informar ID.");
         }
@@ -48,7 +48,7 @@ public class AtendimentoService {
         return atendimentoRepository.save(atendimento);
     }
 
-    public Atendimento atualizarSituacao(Long id, SituacaoConsulta novaSituacao) {
+    public Atendimento atualizarSituacao(String id, SituacaoConsulta novaSituacao) {
         Atendimento atendimento = atendimentoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Atendimento não encontrado!"));
 
@@ -64,7 +64,7 @@ public class AtendimentoService {
         return atendimentoRepository.save(atendimento);
     }
 
-    public Atendimento adicionarObservacao(Long Id, String textoObs){
+    public Atendimento adicionarObservacao(String Id, String textoObs){
         Atendimento atendimento = atendimentoRepository.findById(Id)
                 .orElseThrow(() -> new RuntimeException("Atendimento não encontrado"));
         

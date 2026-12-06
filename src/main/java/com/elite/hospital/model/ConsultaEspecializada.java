@@ -1,13 +1,11 @@
 package com.elite.hospital.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.elite.hospital.enums.Especialidade;
 import com.elite.hospital.enums.SituacaoConsulta;
-import jakarta.persistence.*;
 
-@Entity
+@Document(collection = "atendimentos")
 public class ConsultaEspecializada extends Atendimento {
-
-    @Enumerated(EnumType.STRING)
     private Especialidade especialidade;
     private String observacoes;
 
