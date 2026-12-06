@@ -1,7 +1,7 @@
 package com.elite.hospital.service;
 
-import com.elite.hospital.model.Atendimento;
 import com.elite.hospital.enums.SituacaoConsulta;
+import com.elite.hospital.exceptions.AtendimentoIndisponivelException;
 import com.elite.hospital.repository.AtendimentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +24,13 @@ public class AtendimentoService {
     @Autowired
     private ProfissionalRepository profissionalRepository;
 
+    private static final List<SituacaoConsulta> SITUACOES_OCUPADAS =
+        List.of(
+                SituacaoConsulta.AGENDADA,
+                SituacaoConsulta.CONFIRMADA,
+                SituacaoConsulta.EM_ATENDIMENTO
+    );
+
     public List<Atendimento> listarTodos() {
         return atendimentoRepository.findAll();
     }
@@ -42,6 +49,9 @@ public class AtendimentoService {
         } else if (atendimento.getSituacao() != SituacaoConsulta.AGENDADA) {
             throw new RuntimeException("Um novo atendimento deve começar como AGENDADA.");
         }
+
+        validarDisponibilidade(atendimento);
+
         if (atendimento instanceof ProcedimentoCirurgico procedimento) {
             procedimento.setDataHoraEfetiva(null);
         }
@@ -93,5 +103,30 @@ public class AtendimentoService {
         return atendimentoRepository.findBySituacaoIn(
                 List.of(SituacaoConsulta.EM_ATENDIMENTO, SituacaoConsulta.CONCLUIDA));
     }
+
+    public void validarDisponibilidade(Atendimento atendimento) {
+
+    boolean profissionalOcupado =
+            atendimentoRepository
+                    .existsByProfissionalResponsavelIdAndDataHoraAndSituacaoIn(
+                            atendimento.getProfissionalResponsavel().getId(),
+                            atendimento.getDataHora(),
+                            SITUACOES_OCUPADAS
+                    );
+
+    boolean pacienteOcupado =
+            atendimentoRepository
+                    .existsByPacienteIdAndDataHoraAndSituacaoIn(
+                            atendimento.getPaciente().getId(),
+                            atendimento.getDataHora(),
+                            SITUACOES_OCUPADAS
+                    );
+
+    if (profissionalOcupado || pacienteOcupado) {
+        throw new AtendimentoIndisponivelException(
+                "O paciente ou profissional já possui um atendimento nesse horário."
+        );
+    }
+}
     
 }

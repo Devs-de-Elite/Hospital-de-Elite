@@ -3,6 +3,7 @@ package com.elite.hospital.service;
 import com.elite.hospital.model.Internacao;
 import com.elite.hospital.model.Quarto;
 import com.elite.hospital.enums.SituacaoInternacao;
+import com.elite.hospital.exceptions.QuartoSemVagasException;
 import com.elite.hospital.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ public class InternacaoService {
                 .orElseThrow(() -> new RuntimeException("Quarto não encontrado!"));
         quarto.validarCondicoes();
         if (!quarto.possuiVaga(internacaoRepository.countByQuartoIdAndSituacao(quartoId, SituacaoInternacao.ATIVA))) {
-            throw new RuntimeException("O quarto não possui vaga.");
+            throw new QuartoSemVagasException("O quarto não possui vaga.");
         }
         internacao.setQuarto(quarto);
         internacao.validarCondicoes();

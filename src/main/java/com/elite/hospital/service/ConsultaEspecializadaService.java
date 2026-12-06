@@ -24,6 +24,9 @@ public class ConsultaEspecializadaService {
     @Autowired
     private ProfissionalRepository profissionalRepository;
 
+    @Autowired
+    private AtendimentoService atendimentoService;
+
     public List<ConsultaEspecializada> listarTodas() {
         return consultaRepository.findAll();
     }
@@ -45,6 +48,9 @@ public class ConsultaEspecializadaService {
         } else if (consulta.getSituacao() != SituacaoConsulta.AGENDADA) {
             throw new RuntimeException("Um novo atendimento deve começar como AGENDADA.");
         }
+
+        atendimentoService.validarDisponibilidade(consulta);
+
         return consultaRepository.save(consulta);
     }
 

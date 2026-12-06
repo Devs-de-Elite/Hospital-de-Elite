@@ -2,6 +2,8 @@ package com.elite.hospital.model;
 
 import com.elite.hospital.enums.Especialidade;
 import com.elite.hospital.enums.SituacaoConsulta;
+import com.elite.hospital.exceptions.ProfissionalIncompativelException;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -34,10 +36,10 @@ public class ConsultaEspecializada extends Atendimento {
             throw new RuntimeException("A consulta especializada deve informar a especialidade.");
         }
         if (!(getProfissionalResponsavel() instanceof MedicoEspecialista especialista)) {
-            throw new RuntimeException("A consulta especializada deve ser realizada por um médico especialista.");
+            throw new ProfissionalIncompativelException("A consulta especializada deve ser realizada por um médico especialista.");
         }
         if (especialista.getEspecialidade() != especialidade) {
-            throw new RuntimeException("A especialidade do profissional não é compatível com o atendimento solicitado.");
+            throw new ProfissionalIncompativelException("A especialidade do profissional não é compatível com o atendimento solicitado.");
         }
     }
 

@@ -2,6 +2,8 @@ package com.elite.hospital.model;
 
 import com.elite.hospital.enums.SituacaoConsulta;
 import com.elite.hospital.enums.TipoCirurgia;
+import com.elite.hospital.exceptions.ProfissionalIncompativelException;
+
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -61,7 +63,7 @@ public class ProcedimentoCirurgico extends Atendimento {
     public void validarCondicoes() {
         super.validarCondicoes();
         if (!(getProfissionalResponsavel() instanceof Cirurgiao)) {
-            throw new RuntimeException("O procedimento cirúrgico deve ter um cirurgião como responsável.");
+            throw new ProfissionalIncompativelException("O procedimento cirúrgico deve ter um cirurgião como responsável.");
         }
         if (descricao == null || descricao.isBlank()) {
             throw new RuntimeException("O procedimento cirúrgico deve possuir descrição.");
