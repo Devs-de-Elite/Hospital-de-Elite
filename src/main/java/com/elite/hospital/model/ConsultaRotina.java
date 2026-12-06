@@ -1,8 +1,7 @@
 package com.elite.hospital.model;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-import jakarta.persistence.Entity;
-
-@Entity
+@Document(collection = "atendimentos")
 public class ConsultaRotina extends Atendimento {
 
     private String motivo;

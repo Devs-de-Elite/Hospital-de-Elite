@@ -1,24 +1,26 @@
 package com.elite.hospital.model;
 
-import jakarta.persistence.*;
-import com.elite.hospital.enums.TipoQuarto;
 
-@Entity
+
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import com.elite.hospital.enums.TipoQuarto;
+@Document(collection = "quartos")
 public class Quarto {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
+    @Indexed(unique = true)
     private int numero;
     private int andar;
     private int capacidadeMax;
-    @Enumerated(EnumType.STRING)
     private TipoQuarto tipo;
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

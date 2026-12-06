@@ -24,11 +24,14 @@ public class ConsultaEspecializadaService {
     @Autowired
     private ProfissionalRepository profissionalRepository;
 
+    @Autowired
+    private AtendimentoService atendimentoService;
+
     public List<ConsultaEspecializada> listarTodas() {
         return consultaRepository.findAll();
     }
 
-    public ConsultaEspecializada marcarConsulta(ConsultaEspecializada consulta, Long pacienteId, Long profissionalId) {
+    public ConsultaEspecializada marcarConsulta(ConsultaEspecializada consulta, String pacienteId, String profissionalId) {
         Paciente paciente = pacienteRepository.findById(pacienteId)
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado!"));
         Profissional profissional = profissionalRepository.findById(profissionalId)
@@ -45,10 +48,13 @@ public class ConsultaEspecializadaService {
         } else if (consulta.getSituacao() != SituacaoConsulta.AGENDADA) {
             throw new RuntimeException("Um novo atendimento deve começar como AGENDADA.");
         }
+
+        atendimentoService.validarDisponibilidade(consulta);
+
         return consultaRepository.save(consulta);
     }
 
-    public ConsultaEspecializada atualizarSituacao(Long id, SituacaoConsulta novaSituacao) {
+    public ConsultaEspecializada atualizarSituacao(String id, SituacaoConsulta novaSituacao) {
         ConsultaEspecializada consulta = consultaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Consulta não encontrada!"));
 
@@ -62,7 +68,7 @@ public class ConsultaEspecializadaService {
         return consultaRepository.save(consulta);
     }
 
-    public ConsultaEspecializada registrarObservacoes(Long id, String observacoes) {
+    public ConsultaEspecializada registrarObservacoes(String id, String observacoes) {
         ConsultaEspecializada consulta = consultaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Consulta não encontrada!"));
 

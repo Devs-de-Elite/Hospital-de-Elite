@@ -1,11 +1,14 @@
 package com.elite.hospital.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import com.elite.hospital.enums.SituacaoConsulta;
-import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.OptBoolean;
 import java.time.LocalDateTime;
+
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "tipo", requireTypeIdForSubtypes = OptBoolean.FALSE)
 @JsonSubTypes({
@@ -14,28 +17,22 @@ import java.time.LocalDateTime;
     @JsonSubTypes.Type(value = AtendimentoEmergencia.class, name = "EMERGENCIA"),
     @JsonSubTypes.Type(value = ProcedimentoCirurgico.class, name = "CIRURGICO")
 })
-@Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+@Document(collection = "atendimentos")
 public abstract class Atendimento{
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     private LocalDateTime dataHora;
-
-    @Enumerated(EnumType.STRING)
     private SituacaoConsulta situacao;
-
-    @ManyToOne
+    @DBRef
     private Paciente paciente;
-    
-    @ManyToOne
+    @DBRef
     private Profissional profissionalResponsavel;
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

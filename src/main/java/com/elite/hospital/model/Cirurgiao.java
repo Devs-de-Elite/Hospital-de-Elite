@@ -1,9 +1,9 @@
 package com.elite.hospital.model;
 
-import com.elite.hospital.enums.SituacaoConsulta;
-import jakarta.persistence.Entity;
 
-@Entity
+import org.springframework.data.mongodb.core.mapping.Document;
+import com.elite.hospital.enums.SituacaoConsulta;
+@Document(collection = "profissionais")
 public class Cirurgiao extends Profissional {
 
     private String atuacaoCirurgica;

@@ -1,32 +1,33 @@
 package com.elite.hospital.model;
 
-import jakarta.persistence.*;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import java.time.LocalDate;
-import com.elite.hospital.enums.SituacaoInternacao;
 
-@Entity
+
+import com.elite.hospital.enums.SituacaoInternacao;
+@Document(collection = "internacoes")
 public class Internacao {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne
+    private String id;
+    @DBRef
     private Paciente paciente;
-    @ManyToOne
+    @DBRef
     private Profissional profissionalResponsavel;
-    @ManyToOne
+    @DBRef
     private Quarto quarto;
     private LocalDate dataEntrada;
     private LocalDate dataPrevistaAlta;
     private LocalDate dataAlta;
     private String observacoes;
-    @Enumerated(EnumType.STRING)
     private SituacaoInternacao situacao;
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

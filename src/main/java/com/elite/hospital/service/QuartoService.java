@@ -27,10 +27,9 @@ public class QuartoService {
         return quartoRepository.save(quarto);
     }
 
-    public long ocupacaoAtual(Long id) {
-        if (!quartoRepository.existsById(id)) {
-            throw new RuntimeException("Quarto não encontrado!");
-        }
-        return internacaoRepository.countByQuartoIdAndSituacao(id, SituacaoInternacao.ATIVA);
+    public long ocupacaoAtual(String id) {
+        Quarto quarto = quartoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Quarto não encontrado!"));
+        return internacaoRepository.countByQuartoAndSituacao(quarto, SituacaoInternacao.ATIVA);
     }
 }
