@@ -31,8 +31,8 @@ public class ConsultaHospitalarController {
 
     @GetMapping("/atendimentos/filtrados")
     public List<Atendimento> filtrarAtendimentos(
-            @RequestParam(name = "pacienteId", required = false) String pacienteId,
-            @RequestParam(name = "profissionalId", required = false) String profissionalId,
+            @RequestParam(name = "pacienteId", required = false) Long pacienteId,
+            @RequestParam(name = "profissionalId", required = false) Long profissionalId,
             @RequestParam(name = "situacao", required = false) SituacaoConsulta situacao) {
         return consultaHospitalarService.filtrarAtendimentos(pacienteId, profissionalId, situacao);
     }

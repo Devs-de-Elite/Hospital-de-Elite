@@ -2,17 +2,17 @@ package com.elite.hospital.dto;
 
 public class AtendimentosPorProfissional {
 
-    private final String profissionalId;
+    private final Long profissionalId;
     private final String nome;
     private final int quantidade;
 
-    public AtendimentosPorProfissional(String profissionalId, String nome, int quantidade) {
+    public AtendimentosPorProfissional(Long profissionalId, String nome, int quantidade) {
         this.profissionalId = profissionalId;
         this.nome = nome;
         this.quantidade = quantidade;
     }
 
-    public String getProfissionalId() {
+    public Long getProfissionalId() {
         return profissionalId;
     }
 
