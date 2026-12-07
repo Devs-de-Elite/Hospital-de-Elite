@@ -2,6 +2,8 @@ package com.elite.hospital.service;
 
 import com.elite.hospital.enums.SituacaoInternacao;
 import com.elite.hospital.enums.TipoQuarto;
+import com.elite.hospital.exceptions.InternacaoAtivaException;
+import com.elite.hospital.exceptions.QuartoSemVagasException;
 import com.elite.hospital.model.Internacao;
 import com.elite.hospital.model.MedicoClinicoGeral;
 import com.elite.hospital.model.Paciente;
@@ -87,10 +89,45 @@ class InternacaoServiceTest {
         when(internacaoRepository.countByQuartoIdAndSituacao(
                 3L, SituacaoInternacao.ATIVA)).thenReturn(2L);
 
-        assertThrows(RuntimeException.class,
+        assertThrows(QuartoSemVagasException.class,
                 () -> internacaoService.internar(internacao, 1L, 2L, 3L));
 
         verify(internacaoRepository, never()).save(internacao);
+    }
+
+    @Test
+    void deveImpedirSegundaInternacaoMesmoEmOutroQuarto() {
+        when(pacienteRepository.findById(1L)).thenReturn(Optional.of(paciente));
+        when(profissionalRepository.findById(2L)).thenReturn(Optional.of(profissional));
+        when(internacaoRepository.existsByPacienteIdAndSituacao(1L, SituacaoInternacao.ATIVA))
+                .thenReturn(true);
+
+        assertThrows(InternacaoAtivaException.class,
+                () -> internacaoService.internar(internacao, 1L, 2L, 4L));
+        verify(internacaoRepository, never()).save(internacao);
+    }
+
+    @Test
+    void deveLiberarVagaEPermitirNovaInternacaoDepoisDaAlta() {
+        Internacao anterior = new Internacao();
+        anterior.setDataEntrada(internacao.getDataEntrada().minusDays(1));
+        anterior.setSituacao(SituacaoInternacao.ATIVA);
+        quarto.setCapacidadeMax(1);
+
+        when(pacienteRepository.findById(1L)).thenReturn(Optional.of(paciente));
+        when(profissionalRepository.findById(2L)).thenReturn(Optional.of(profissional));
+        when(quartoRepository.findById(3L)).thenReturn(Optional.of(quarto));
+        when(internacaoRepository.findById(10L)).thenReturn(Optional.of(anterior));
+        when(internacaoRepository.save(anterior)).thenReturn(anterior);
+        when(internacaoRepository.existsByPacienteIdAndSituacao(1L, SituacaoInternacao.ATIVA))
+                .thenAnswer(pedido -> anterior.getSituacao() == SituacaoInternacao.ATIVA);
+        when(internacaoRepository.countByQuartoIdAndSituacao(3L, SituacaoInternacao.ATIVA))
+                .thenAnswer(pedido -> anterior.getSituacao() == SituacaoInternacao.ATIVA ? 1L : 0L);
+        when(internacaoRepository.save(internacao)).thenReturn(internacao);
+
+        internacaoService.registrarAlta(10L, internacao.getDataEntrada());
+        assertEquals(SituacaoInternacao.ALTA, anterior.getSituacao());
+        assertEquals(SituacaoInternacao.ATIVA, internacaoService.internar(internacao, 1L, 2L, 3L).getSituacao());
     }
 
     @Test

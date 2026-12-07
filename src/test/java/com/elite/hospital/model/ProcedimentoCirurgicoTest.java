@@ -1,5 +1,7 @@
 package com.elite.hospital.model;
 
+import com.elite.hospital.exceptions.ProfissionalIncompativelException;
+
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,7 +40,7 @@ class ProcedimentoCirurgicoTest {
     void deveRejeitarProcedimentoSemCirurgiaoComoResponsavel() {
         procedimento.setProfissionalResponsavel(new MedicoClinicoGeral());
 
-        assertThrows(RuntimeException.class, () -> procedimento.validarCondicoes());
+        assertThrows(ProfissionalIncompativelException.class, () -> procedimento.validarCondicoes());
     }
 
     @Test

@@ -4,7 +4,6 @@ import AcoesAtendimento from '../componentes/AcoesAtendimento.jsx'
 import { Cabecalho, Erro, Formulario, Selo, Tabela } from '../componentes/ui.jsx'
 import { camposAtendimento } from '../dominio/camposAtendimento.js'
 import { PRIORIDADES, STATUS } from '../dominio/enums.js'
-import { filtrar, ordenar, porCampo, porOrdem, porTexto } from '../dominio/filtros.js'
 import { data, nomePor } from '../dominio/formato.js'
 import { useDados } from '../hooks/useDados.js'
 
@@ -17,19 +16,13 @@ const GRUPOS = [
 
 export default function Emergencias() {
   const dados = useDados({
-    atendimentos: api.atendimentos.listar,
+    atendimentos: api.atendimentos.emergencias,
     pacientes: api.pacientes.listar,
     profissionais: api.profissionais.listar,
   })
   const { atendimentos, pacientes, profissionais } = dados.dados
   const [novo, setNovo] = useState(false)
   const [erroAcao, setErroAcao] = useState(null)
-
-  const fila = ordenar(
-    filtrar(atendimentos, porCampo('modalidade', 'EMERGENCIA')),
-    porOrdem('prioridade', Object.keys(PRIORIDADES)),
-    porTexto((a) => a.dataHora),
-  )
 
   const campos = camposAtendimento(pacientes, profissionais)
     .map((c) => (c.nome === 'tipo' ? { ...c, opcoes: { EMERGENCIA: 'Emergência' } } : c))
@@ -40,7 +33,7 @@ export default function Emergencias() {
       <Erro erro={dados.erro} />
       <Erro erro={erroAcao} />
       {GRUPOS.map(([titulo, situacoes]) => {
-        const linhas = fila.filter((a) => situacoes.includes(a.status))
+        const linhas = atendimentos.filter((a) => situacoes.includes(a.status))
         return (
           <section key={titulo}>
             <h2>{titulo} ({linhas.length})</h2>

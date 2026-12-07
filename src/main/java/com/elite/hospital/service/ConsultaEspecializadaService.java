@@ -49,9 +49,10 @@ public class ConsultaEspecializadaService {
             throw new RuntimeException("Um novo atendimento deve começar como AGENDADA.");
         }
 
-        atendimentoService.validarDisponibilidade(consulta);
-
-        return consultaRepository.save(consulta);
+        synchronized (atendimentoService) {
+            atendimentoService.validarDisponibilidade(consulta);
+            return consultaRepository.save(consulta);
+        }
     }
 
     public ConsultaEspecializada atualizarSituacao(Long id, SituacaoConsulta novaSituacao) {

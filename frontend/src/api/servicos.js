@@ -24,11 +24,14 @@ export const profissionais = {
 export const quartos = {
   listar: listar('/quartos'),
   criar: (corpo) => post('/quartos', corpo),
+  disponiveis: listar('/quartos/disponiveis'),
   ocupacao: (id) => http(`/quartos/${id}/ocupacao`),
 }
 
 export const atendimentos = {
   listar: listar('/atendimentos', ad.atendimento),
+  filtrar: listar('/atendimentos/filtrados', ad.atendimento),
+  emergencias: listar('/atendimentos/emergencias', ad.atendimento),
   criar: ({ pacienteId, profissionalId, data, horario, ...resto }) =>
     post('/atendimentos', { ...resto, dataHora: `${data}T${horario}:00` }, { pacienteId, profissionalId }),
   mudarStatus: (id, novaSituacao) => patch(`/atendimentos/${id}/situacao`, { novaSituacao }),
@@ -41,6 +44,8 @@ export const atendimentos = {
   concluirCirurgia: (id, observacoesPosOperatorias) =>
     patch(`/procedimentos-cirurgicos/${id}/concluir`, { observacoesPosOperatorias }),
 }
+
+export const indicadores = { consultar: (params) => http('/indicadores', { params }) }
 
 export const internacoes = {
   listar: listar('/internacoes', ad.internacao),

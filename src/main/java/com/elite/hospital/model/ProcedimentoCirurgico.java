@@ -11,6 +11,7 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     private String descricao;
     private TipoCirurgia tipoCirurgia;
+    private String salaCirurgica;
 
     private String observacoesPreOperatorias;
     private String observacoesPosOperatorias;
@@ -30,6 +31,14 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     public void setTipoCirurgia(TipoCirurgia tipoCirurgia) {
         this.tipoCirurgia = tipoCirurgia;
+    }
+
+    public String getSalaCirurgica() {
+        return salaCirurgica;
+    }
+
+    public void setSalaCirurgica(String salaCirurgica) {
+        this.salaCirurgica = salaCirurgica;
     }
 
     public String getObservacoesPreOperatorias() {

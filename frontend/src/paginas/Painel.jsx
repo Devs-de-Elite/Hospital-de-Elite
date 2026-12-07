@@ -2,8 +2,6 @@ import { useState } from 'react'
 import * as api from '../api/servicos.js'
 import { Cabecalho, Entrada, Erro } from '../componentes/ui.jsx'
 import { MODALIDADES } from '../dominio/enums.js'
-import { contarPor, filtrar, noPeriodo, porCampo } from '../dominio/filtros.js'
-import { ocupacao } from '../dominio/formato.js'
 import { useDados } from '../hooks/useDados.js'
 
 function Barras({ titulo, valores, rotulos = {} }) {
@@ -25,14 +23,11 @@ function Barras({ titulo, valores, rotulos = {} }) {
 export default function Painel() {
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
-  const dados = useDados({ atendimentos: api.atendimentos.listar, quartos: api.quartos.listar, internacoes: api.internacoes.listar })
-  const { atendimentos, quartos, internacoes } = dados.dados
-
-  const periodo = filtrar(atendimentos, noPeriodo('data', inicio, fim))
-  const consultasRealizadas = filtrar(
-    periodo, (a) => ['ROTINA', 'ESPECIALIZADA'].includes(a.modalidade), porCampo('status', 'CONCLUIDA'),
-  ).length
-  const disponiveis = quartos.filter((q) => ocupacao(q, internacoes) < q.capacidadeMax).length
+  const dados = useDados({ resumo: () => api.indicadores.consultar({ inicio, fim }) }, [inicio, fim])
+  const resumo = dados.dados.resumo
+  const profissionais = resumo.atendimentosPorProfissional ?? []
+  const contagemPorProfissional = Object.fromEntries(profissionais.map((p) => [p.profissionalId, p.quantidade]))
+  const nomesPorId = Object.fromEntries(profissionais.map((p) => [p.profissionalId, p.nome || `#${p.profissionalId}`]))
 
   return (
     <>
@@ -43,12 +38,12 @@ export default function Painel() {
         <Entrada rotulo="Fim do período" tipo="date" valor={fim} aoMudar={setFim} />
       </div>
       <div className="numeros">
-        <div className="cartao"><b>{consultasRealizadas}</b>Consultas realizadas</div>
-        <div className="cartao"><b>{disponiveis}</b>Quartos disponíveis</div>
-        <div className="cartao"><b>{quartos.length - disponiveis}</b>Quartos ocupados</div>
+        <div className="cartao"><b>{resumo.consultasRealizadas ?? '–'}</b>Consultas realizadas</div>
+        <div className="cartao"><b>{resumo.quartosDisponiveis ?? '–'}</b>Quartos disponíveis</div>
+        <div className="cartao"><b>{resumo.quartosOcupados ?? '–'}</b>Quartos ocupados</div>
       </div>
-      <Barras titulo="Atendimentos por modalidade" valores={contarPor(periodo, (a) => a.modalidade)} rotulos={MODALIDADES} />
-      <Barras titulo="Atendimentos por profissional" valores={contarPor(periodo, (a) => a.profissionalResponsavel?.nome ?? `#${a.profissionalId}`)} />
+      <Barras titulo="Atendimentos por modalidade" valores={resumo.atendimentosPorModalidade ?? {}} rotulos={MODALIDADES} />
+      <Barras titulo="Atendimentos por profissional" valores={contagemPorProfissional} rotulos={nomesPorId} />
     </>
   )
 }

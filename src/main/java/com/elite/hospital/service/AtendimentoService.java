@@ -2,6 +2,7 @@ package com.elite.hospital.service;
 
 import com.elite.hospital.enums.SituacaoConsulta;
 import com.elite.hospital.exceptions.AtendimentoIndisponivelException;
+import com.elite.hospital.exceptions.AgendamentoInvalidoException;
 import com.elite.hospital.repository.AtendimentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import com.elite.hospital.repository.ProfissionalRepository;
 import java.time.LocalDateTime;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class AtendimentoService {
@@ -35,7 +37,7 @@ public class AtendimentoService {
         return atendimentoRepository.findAll();
     }
 
-    public Atendimento marcarAtendimento(Atendimento atendimento, Long pacienteId, Long profissionalId) {
+    public synchronized Atendimento marcarAtendimento(Atendimento atendimento, Long pacienteId, Long profissionalId) {
         if (atendimento.getId() != null) {
             throw new RuntimeException("Um novo atendimento não deve informar ID.");
         }
@@ -105,28 +107,64 @@ public class AtendimentoService {
     }
 
     public void validarDisponibilidade(Atendimento atendimento) {
-
-    boolean profissionalOcupado =
-            atendimentoRepository
-                    .existsByProfissionalResponsavelIdAndDataHoraAndSituacaoIn(
-                            atendimento.getProfissionalResponsavel().getId(),
-                            atendimento.getDataHora(),
-                            SITUACOES_OCUPADAS
-                    );
-
-    boolean pacienteOcupado =
-            atendimentoRepository
-                    .existsByPacienteIdAndDataHoraAndSituacaoIn(
-                            atendimento.getPaciente().getId(),
-                            atendimento.getDataHora(),
-                            SITUACOES_OCUPADAS
-                    );
-
-    if (profissionalOcupado || pacienteOcupado) {
-        throw new AtendimentoIndisponivelException(
-                "O paciente ou profissional já possui um atendimento nesse horário."
-        );
+        String sala = validarHorarioESala(atendimento);
+        for (Atendimento reservado : atendimentoRepository.findBySituacaoIn(SITUACOES_OCUPADAS)) {
+            if (!horariosConflitam(atendimento, reservado)) {
+                continue;
+            }
+            if (sala != null && reservado instanceof ProcedimentoCirurgico) {
+                ProcedimentoCirurgico cirurgia = (ProcedimentoCirurgico) reservado;
+                String salaReservada = cirurgia.getSalaCirurgica();
+                if (salaReservada != null && sala.equals(normalizarSala(salaReservada))) {
+                    throw new AtendimentoIndisponivelException("A sala cirúrgica já está reservada nesse período.");
+                }
+            }
+            if (reservado.getPaciente() != null
+                    && atendimento.getPaciente().getId().equals(reservado.getPaciente().getId())) {
+                throw new AtendimentoIndisponivelException("O paciente já tem atendimento nesse período.");
+            }
+            if (reservado.getProfissionalResponsavel() != null
+                    && atendimento.getProfissionalResponsavel().getId()
+                    .equals(reservado.getProfissionalResponsavel().getId())) {
+                throw new AtendimentoIndisponivelException("O profissional já tem atendimento nesse período.");
+            }
+        }
     }
-}
-    
+
+    private String validarHorarioESala(Atendimento atendimento) {
+        LocalDateTime fim = atendimento.getDataHoraFim();
+        if (fim == null || !fim.isAfter(atendimento.getDataHora())) {
+            throw new AgendamentoInvalidoException("Informe um horário de fim posterior ao início.");
+        }
+        if (!(atendimento instanceof ProcedimentoCirurgico)) {
+            return null;
+        }
+        ProcedimentoCirurgico cirurgia = (ProcedimentoCirurgico) atendimento;
+        String sala = cirurgia.getSalaCirurgica();
+        if (sala == null || sala.isBlank()) {
+            throw new AgendamentoInvalidoException("Informe a sala cirúrgica.");
+        }
+        sala = normalizarSala(sala);
+        cirurgia.setSalaCirurgica(sala);
+        return sala;
+    }
+
+    private String normalizarSala(String sala) {
+        return sala.strip().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
+    }
+
+    private boolean horariosConflitam(Atendimento novo, Atendimento reservado) {
+        LocalDateTime inicioNovo = novo.getDataHora();
+        LocalDateTime inicioReservado = reservado.getDataHora();
+        if (inicioReservado == null) {
+            return false;
+        }
+        if (inicioNovo.equals(inicioReservado)) {
+            return true;
+        }
+        if (inicioNovo.isBefore(inicioReservado)) {
+            return novo.getDataHoraFim().isAfter(inicioReservado);
+        }
+        return reservado.getDataHoraFim() != null && reservado.getDataHoraFim().isAfter(inicioNovo);
+    }
 }

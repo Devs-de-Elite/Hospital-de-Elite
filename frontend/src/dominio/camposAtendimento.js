@@ -19,6 +19,8 @@ export const camposAtendimento = (pacientes, profissionais) => [
   { nome: 'profissionalId', rotulo: 'Profissional responsável', obrigatorio: true, referencia: true, opcoes: (v) => opcoes(profissionaisCompativeis(profissionais, v)) },
   { nome: 'data', rotulo: 'Data', tipo: 'date', obrigatorio: true },
   { nome: 'horario', rotulo: 'Horário', tipo: 'time', obrigatorio: true },
+  { nome: 'dataHoraFim', rotulo: 'Data e horário de término', tipo: 'datetime-local', obrigatorio: true },
+  { nome: 'salaCirurgica', rotulo: 'Código da sala cirúrgica', obrigatorio: true, visivel: eh('CIRURGICO') },
   { nome: 'prioridade', rotulo: 'Classificação de prioridade', opcoes: PRIORIDADES, obrigatorio: true, visivel: eh('EMERGENCIA') },
   { nome: 'motivo', rotulo: 'Motivo da consulta', tipo: 'textarea', obrigatorio: true, visivel: eh('ROTINA') },
   { nome: 'descricao', rotulo: 'Descrição do procedimento', tipo: 'textarea', obrigatorio: true, visivel: eh('CIRURGICO') },

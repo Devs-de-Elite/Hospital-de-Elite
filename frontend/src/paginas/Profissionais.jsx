@@ -33,8 +33,12 @@ export default function Profissionais() {
   const [erro, setErro] = useState(null)
 
   const ENCERRADOS = ['CANCELADA', 'CONCLUIDA', 'NAO_COMPARECEU']
-  const livre = (p) => !dia || !hora || !atendimentos.some((a) =>
-    String(a.profissionalId) === String(p.id) && a.data === dia && a.horario === hora && !ENCERRADOS.includes(a.status))
+  const instante = Date.parse(`${dia}T${hora}`)
+  const livre = (p) => !dia || !hora || !atendimentos.some((a) => {
+    if (String(a.profissionalId) !== String(p.id) || ENCERRADOS.includes(a.status)) return false
+    const inicio = Date.parse(a.dataHora)
+    return instante === inicio || (instante > inicio && instante < Date.parse(a.dataHoraFim))
+  })
 
   const linhas = ordenar(
     filtrar(profissionais, porCampo('tipo', categoria), porCampo('especialidade', especialidade), livre),

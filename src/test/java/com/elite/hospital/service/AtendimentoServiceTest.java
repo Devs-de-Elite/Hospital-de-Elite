@@ -52,6 +52,7 @@ class AtendimentoServiceTest {
     void configurarAtendimento() {
         paciente = new Paciente();
         consulta = criarConsultaValida();
+        consulta.setDataHoraFim(consulta.getDataHora().plusMinutes(30));
         consulta.setPaciente(paciente);
         cirurgiao = new Cirurgiao();
     }

@@ -8,5 +8,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InternacaoRepository extends MongoRepository<Internacao, Long> {
+    boolean existsByPacienteIdAndSituacao(Long pacienteId, SituacaoInternacao situacao);
     Long countByQuartoIdAndSituacao(Long quartoId, SituacaoInternacao situacao);
 }

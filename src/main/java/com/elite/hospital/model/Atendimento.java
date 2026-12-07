@@ -22,6 +22,7 @@ public abstract class Atendimento{
     @Id
     private Long id;
     private LocalDateTime dataHora;
+    private LocalDateTime dataHoraFim;
     private SituacaoConsulta situacao;
     @DBRef
     private Paciente paciente;
@@ -42,6 +43,14 @@ public abstract class Atendimento{
 
     public void setDataHora(LocalDateTime dataHora) {
         this.dataHora = dataHora;
+    }
+
+    public LocalDateTime getDataHoraFim() {
+        return dataHoraFim;
+    }
+
+    public void setDataHoraFim(LocalDateTime dataHoraFim) {
+        this.dataHoraFim = dataHoraFim;
     }
 
     public SituacaoConsulta getSituacao() {

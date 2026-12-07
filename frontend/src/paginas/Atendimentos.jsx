@@ -18,6 +18,8 @@ export function Detalhes({ a }) {
         {a.especialidade && `Especialidade: ${ESPECIALIDADES[a.especialidade] ?? a.especialidade}. `}
         {a.prioridade && `Prioridade: ${PRIORIDADES[a.prioridade] ?? a.prioridade}. `}
         {a.tipoCirurgia && `Tipo: ${TIPOS_CIRURGIA[a.tipoCirurgia] ?? a.tipoCirurgia}. `}
+        {a.salaCirurgica && `Sala: ${a.salaCirurgica}. `}
+        {a.dataHoraFim && `Término previsto: ${dataHora(a.dataHoraFim)}. `}
         {a.dataHoraEfetiva && `Início efetivo: ${dataHora(a.dataHoraEfetiva)}. `}
         {a.observacoes && `Obs.: ${a.observacoes} `}
         {a.observacoesPreOperatorias && `Pré-op.: ${a.observacoesPreOperatorias} `}
@@ -36,10 +38,10 @@ export default function Atendimentos() {
   const mudar = (campo) => (v) => setF((x) => ({ ...x, [campo]: v }))
 
   const dados = useDados({
-    atendimentos: api.atendimentos.listar,
+    atendimentos: () => api.atendimentos.filtrar({ pacienteId: f.pacienteId, profissionalId: f.profissionalId, situacao: f.status }),
     pacientes: api.pacientes.listar,
     profissionais: api.profissionais.listar,
-  })
+  }, [f.pacienteId, f.profissionalId, f.status])
   const { atendimentos, pacientes, profissionais } = dados.dados
 
   const quando = (a) => `${a.data} ${a.horario}`
@@ -50,8 +52,7 @@ export default function Atendimentos() {
   }[ordem]
   const linhas = ordenar(filtrar(
     atendimentos,
-    porCampo('pacienteId', f.pacienteId), porCampo('profissionalId', f.profissionalId),
-    porCampo('status', f.status), porCampo('modalidade', f.modalidade), noPeriodo('data', f.inicio, f.fim),
+    porCampo('modalidade', f.modalidade), noPeriodo('data', f.inicio, f.fim),
   ), comparador)
 
 

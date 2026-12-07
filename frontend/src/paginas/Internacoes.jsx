@@ -3,7 +3,7 @@ import * as api from '../api/servicos.js'
 import { Cabecalho, Erro, Escolha, Formulario, Selo, Tabela, opcoesDe } from '../componentes/ui.jsx'
 import { TIPOS_QUARTO } from '../dominio/enums.js'
 import { filtrar, ordenar, porCampo, porTexto } from '../dominio/filtros.js'
-import { data, hoje, nomePor, ocupacao, temVaga } from '../dominio/formato.js'
+import { data, hoje, nomePor, ocupacao } from '../dominio/formato.js'
 import { useDados } from '../hooks/useDados.js'
 
 export default function Internacoes() {
@@ -12,15 +12,15 @@ export default function Internacoes() {
     pacientes: api.pacientes.listar,
     profissionais: api.profissionais.listar,
     quartos: api.quartos.listar,
+    disponiveis: api.quartos.disponiveis,
   })
-  const { internacoes, pacientes, profissionais, quartos } = dados.dados
+  const { internacoes, pacientes, profissionais, quartos, disponiveis } = dados.dados
   const [paciente, setPaciente] = useState('')
   const [situacao, setSituacao] = useState('')
   const [nova, setNova] = useState(false)
   const [alta, setAlta] = useState(null)
 
   const numero = (id) => quartos.find((q) => String(q.id) === String(id))?.numero ?? `#${id}`
-  const disponiveis = quartos.filter((q) => temVaga(q, internacoes))
   const linhas = ordenar(
     filtrar(internacoes, porCampo('pacienteId', paciente), porCampo('situacao', situacao)),
     (a, b) => porTexto((i) => i.dataEntrada)(b, a),

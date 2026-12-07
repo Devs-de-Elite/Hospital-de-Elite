@@ -11,12 +11,12 @@ export default function Historico({ id = '' }) {
     pacientes: api.pacientes.listar,
     profissionais: api.profissionais.listar,
     quartos: api.quartos.listar,
-    atendimentos: api.atendimentos.listar,
+    atendimentos: () => id ? api.atendimentos.filtrar({ pacienteId: id }) : [],
     internacoes: api.internacoes.listar,
-  })
+  }, [id])
   const { pacientes, profissionais, quartos, atendimentos, internacoes } = dados.dados
   const paciente = pacientes.find((p) => String(p.id) === id)
-  const consultas = ordenar(filtrar(atendimentos, porCampo('pacienteId', id)), (a, b) => porTexto((x) => `${x.data} ${x.horario}`)(b, a))
+  const consultas = ordenar(atendimentos, (a, b) => porTexto((x) => `${x.data} ${x.horario}`)(b, a))
   const estadias = ordenar(filtrar(internacoes, porCampo('pacienteId', id)), (a, b) => porTexto((x) => x.dataEntrada)(b, a))
 
   return (

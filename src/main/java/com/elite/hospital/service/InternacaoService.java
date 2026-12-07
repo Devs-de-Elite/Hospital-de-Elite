@@ -4,6 +4,7 @@ import com.elite.hospital.model.Internacao;
 import com.elite.hospital.model.Quarto;
 import com.elite.hospital.enums.SituacaoInternacao;
 import com.elite.hospital.exceptions.QuartoSemVagasException;
+import com.elite.hospital.exceptions.InternacaoAtivaException;
 import com.elite.hospital.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,7 @@ public class InternacaoService {
     public List<Internacao> listarTodas() {
         return internacaoRepository.findAll();
     }
-    public Internacao internar(Internacao internacao, Long pacienteId, Long profissionalId, Long quartoId) {
+    public synchronized Internacao internar(Internacao internacao, Long pacienteId, Long profissionalId, Long quartoId) {
         if (internacao.getId() != null || internacao.getDataAlta() != null
                 || (internacao.getSituacao() != null && internacao.getSituacao() != SituacaoInternacao.ATIVA)) {
             throw new RuntimeException("Uma nova internação deve iniciar ativa e sem alta.");
@@ -33,6 +34,9 @@ public class InternacaoService {
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado!")));
         internacao.setProfissionalResponsavel(profissionalRepository.findById(profissionalId)
                 .orElseThrow(() -> new RuntimeException("Profissional não encontrado!")));
+        if (internacaoRepository.existsByPacienteIdAndSituacao(pacienteId, SituacaoInternacao.ATIVA)) {
+            throw new InternacaoAtivaException("O paciente já possui uma internação ativa.");
+        }
         Quarto quarto = quartoRepository.findById(quartoId)
                 .orElseThrow(() -> new RuntimeException("Quarto não encontrado!"));
         quarto.validarCondicoes();
@@ -44,7 +48,7 @@ public class InternacaoService {
         internacao.setSituacao(SituacaoInternacao.ATIVA);
         return internacaoRepository.save(internacao);
     }
-    public Internacao registrarAlta(Long id, LocalDate dataAlta) {
+    public synchronized Internacao registrarAlta(Long id, LocalDate dataAlta) {
         Internacao internacao = internacaoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Internação não encontrada!"));
         internacao.registrarAlta(dataAlta);

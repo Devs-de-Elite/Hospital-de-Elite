@@ -64,9 +64,10 @@ public class ProcedimentoCirurgicoService {
             throw new RuntimeException("Um novo atendimento deve começar como AGENDADA.");
         }
 
-        atendimentoService.validarDisponibilidade(procedimento);
-
-        return procedimentoRepository.save(procedimento);
+        synchronized (atendimentoService) {
+            atendimentoService.validarDisponibilidade(procedimento);
+            return procedimentoRepository.save(procedimento);
+        }
     }
 
     public ProcedimentoCirurgico iniciar(Long id) {

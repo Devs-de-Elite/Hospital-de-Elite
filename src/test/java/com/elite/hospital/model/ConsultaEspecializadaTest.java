@@ -1,5 +1,7 @@
 package com.elite.hospital.model;
 
+import com.elite.hospital.exceptions.ProfissionalIncompativelException;
+
 import com.elite.hospital.enums.Especialidade;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +43,7 @@ class ConsultaEspecializadaTest {
     void deveRejeitarEspecialistaDeOutraEspecialidade() {
         especialista.setEspecialidade(Especialidade.NEUROLOGIA);
 
-        assertThrows(RuntimeException.class,
+        assertThrows(ProfissionalIncompativelException.class,
                 () -> consulta.validarCondicoes());
     }
 
@@ -49,7 +51,7 @@ class ConsultaEspecializadaTest {
     void deveRejeitarProfissionalQueNaoEEspecialista() {
         consulta.setProfissionalResponsavel(new MedicoClinicoGeral());
 
-        assertThrows(RuntimeException.class,
+        assertThrows(ProfissionalIncompativelException.class,
                 () -> consulta.validarCondicoes());
     }
 }
