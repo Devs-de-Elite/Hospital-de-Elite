@@ -7,11 +7,14 @@ import { filtrar, ordenar, porCampo, porTexto } from '../dominio/filtros.js'
 import { data, nomePor } from '../dominio/formato.js'
 import { useDados } from '../hooks/useDados.js'
 
+const ESPECIALIDADES_CIRURGICAS = { CIRURGIA_GERAL: 'Cirurgia geral', ...ESPECIALIDADES }
+const ESPECIALIDADES_CADASTRO = { CLINICA_GERAL: 'Clínica geral', ...ESPECIALIDADES_CIRURGICAS }
+
 const campos = [
   { nome: 'tipo', rotulo: 'Categoria', opcoes: CATEGORIAS, obrigatorio: true, limpa: ['especialidade', 'atuacaoCirurgica'] },
   { nome: 'nome', rotulo: 'Nome', obrigatorio: true },
   { nome: 'registroProfissional', rotulo: 'Registro profissional (CRM)', obrigatorio: true },
-  { nome: 'especialidade', rotulo: 'Especialidade', opcoes: ESPECIALIDADES, obrigatorio: true, visivel: (v) => v.tipo === 'ESPECIALISTA' },
+  { nome: 'especialidade', rotulo: 'Especialidade', opcoes: (v) => v.tipo === 'CIRURGIAO' ? ESPECIALIDADES_CIRURGICAS : ESPECIALIDADES, obrigatorio: true, visivel: (v) => v.tipo === 'ESPECIALISTA' || v.tipo === 'CIRURGIAO' },
   { nome: 'atuacaoCirurgica', rotulo: 'Atuação cirúrgica', obrigatorio: true, visivel: (v) => v.tipo === 'CIRURGIAO' },
   { nome: 'telefone', rotulo: 'Telefone', obrigatorio: true },
   { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true },
@@ -57,7 +60,7 @@ export default function Profissionais() {
         titulo="Profissionais da saúde" singular="profissional" api={api.profissionais} dados={dados} linhas={linhas} campos={campos}
         filtros={<>
           <Escolha rotulo="Categoria" valor={categoria} aoMudar={setCategoria} opcoes={CATEGORIAS} />
-          <Escolha rotulo="Área de atuação" valor={especialidade} aoMudar={setEspecialidade} opcoes={ESPECIALIDADES} todos="Todas" />
+          <Escolha rotulo="Especialidade" valor={especialidade} aoMudar={setEspecialidade} opcoes={ESPECIALIDADES_CADASTRO} todos="Todas" />
           <Entrada rotulo="Livre em" tipo="date" valor={dia} aoMudar={setDia} />
           <Entrada rotulo="Às" tipo="time" valor={hora} aoMudar={setHora} />
         </>}
@@ -65,7 +68,7 @@ export default function Profissionais() {
           { titulo: 'Nome', valor: (p) => p.nome },
           { titulo: 'Registro', valor: (p) => p.registroProfissional },
           { titulo: 'Categoria', valor: (p) => <Selo>{CATEGORIAS[p.tipo] ?? p.tipo}</Selo> },
-          { titulo: 'Atuação', valor: (p) => ESPECIALIDADES[p.especialidade] ?? p.atuacaoCirurgica ?? '—' },
+          { titulo: 'Especialidade', valor: (p) => [ESPECIALIDADES_CADASTRO[p.especialidade], p.atuacaoCirurgica].filter(Boolean).join(' · ') || '-' },
           { titulo: 'Contato', valor: (p) => <>{p.telefone}<br /><small>{p.email}</small></> },
           { titulo: 'Disponível', valor: (p) => (p.disponivel ? 'Sim' : 'Não') },
         ]}

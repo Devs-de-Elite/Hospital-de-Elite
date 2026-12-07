@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.elite.hospital.enums.Especialidade;
 import com.elite.hospital.enums.SituacaoConsulta;
+import com.elite.hospital.exceptions.AgendamentoInvalidoException;
 import com.elite.hospital.model.ConsultaEspecializada;
 import com.elite.hospital.model.MedicoClinicoGeral;
 import com.elite.hospital.model.MedicoEspecialista;
@@ -58,6 +59,7 @@ class ConsultaEspecializadaServiceTest {
         consulta.setProfissionalResponsavel(especialista);
         consulta.setDataHora(LocalDateTime.of(2026, 12, 10, 14, 0));
         consulta.setEspecialidade(Especialidade.CARDIOLOGIA);
+        consulta.setMotivo("Retorno cardiológico");
     }
 
     @Test
@@ -71,8 +73,20 @@ class ConsultaEspecializadaServiceTest {
         assertEquals(consulta, resultado);
         assertEquals(paciente, resultado.getPaciente());
         assertEquals(especialista, resultado.getProfissionalResponsavel());
+        assertEquals("Retorno cardiológico", resultado.getMotivo());
         assertEquals(SituacaoConsulta.AGENDADA, resultado.getSituacao());
         verify(consultaRepository).save(consulta);
+    }
+
+    @Test
+    void deveRejeitarNovaConsultaEspecializadaSemMotivo() {
+        consulta.setMotivo(" ");
+        when(pacienteRepository.findById(1L)).thenReturn(Optional.of(paciente));
+        when(profissionalRepository.findById(2L)).thenReturn(Optional.of(especialista));
+
+        assertThrows(AgendamentoInvalidoException.class,
+                () -> consultaEspecializadaService.marcarConsulta(consulta, 1L, 2L));
+        verify(consultaRepository, never()).save(consulta);
     }
 
     @Test

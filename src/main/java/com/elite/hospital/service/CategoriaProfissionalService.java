@@ -37,6 +37,11 @@ public class CategoriaProfissionalService {
         if (profissional instanceof MedicoEspecialista especialista) {
             return cadastrarEspecialista(especialista);
         }
+        if (profissional instanceof MedicoClinicoGeral) {
+            profissional.setEspecialidade(Especialidade.CLINICA_GERAL);
+        } else if (profissional instanceof Cirurgiao && profissional.getEspecialidade() == null) {
+            profissional.setEspecialidade(Especialidade.CIRURGIA_GERAL);
+        }
         return profissionalRepository.save(profissional);
     }
 

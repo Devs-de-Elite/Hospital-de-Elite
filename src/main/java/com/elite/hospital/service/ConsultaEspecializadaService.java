@@ -43,6 +43,7 @@ public class ConsultaEspecializadaService {
             throw new RuntimeException("Um novo atendimento não deve informar ID.");
         }
         consulta.validarCondicoes();
+        consulta.validarMotivo();
         if (consulta.getSituacao() == null) {
             consulta.setSituacao(SituacaoConsulta.AGENDADA);
         } else if (consulta.getSituacao() != SituacaoConsulta.AGENDADA) {

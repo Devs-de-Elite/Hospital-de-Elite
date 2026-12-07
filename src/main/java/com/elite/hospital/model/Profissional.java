@@ -4,6 +4,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.elite.hospital.enums.Especialidade;
 
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -25,6 +26,7 @@ public abstract class Profissional {
     private String registroProfissional; // CRM
     private String telefone;
     private String email;
+    private Especialidade especialidade;
     private boolean disponivel = true;
 
     public abstract void RealizarAtendimento(Atendimento atendimento, String observacoes);
@@ -68,6 +70,14 @@ public abstract class Profissional {
 
     public void setRegistroProfissional(String registroProfissional) {
         this.registroProfissional = registroProfissional;
+    }
+
+    public Especialidade getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(Especialidade especialidade) {
+        this.especialidade = especialidade;
     }
 
     public String getTelefone() {

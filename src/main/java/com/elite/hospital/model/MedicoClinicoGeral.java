@@ -7,6 +7,10 @@ import java.util.ArrayList;
 @Document(collection = "profissionais")
 public class MedicoClinicoGeral extends Profissional {
 
+    public MedicoClinicoGeral() {
+        setEspecialidade(Especialidade.CLINICA_GERAL);
+    }
+
     @Override
     public void RealizarAtendimento(Atendimento atendimento, String observacoes) {
         validarResponsabilidade(atendimento);

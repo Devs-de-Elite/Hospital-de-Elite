@@ -2,20 +2,9 @@ package com.elite.hospital.model;
 
 
 import org.springframework.data.mongodb.core.mapping.Document;
-import com.elite.hospital.enums.Especialidade;
 import com.elite.hospital.enums.SituacaoConsulta;
 @Document(collection = "profissionais")
 public class MedicoEspecialista extends Profissional {
-    private Especialidade especialidade;
-
-    public Especialidade getEspecialidade() {
-        return especialidade;
-    }
-
-    public void setEspecialidade(Especialidade especialidade) {
-        this.especialidade = especialidade;
-    }
-
     @Override
     public void RealizarAtendimento(Atendimento atendimento, String observacoes) {
         validarResponsabilidade(atendimento);

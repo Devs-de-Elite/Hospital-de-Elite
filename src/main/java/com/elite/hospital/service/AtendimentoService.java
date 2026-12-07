@@ -46,6 +46,10 @@ public class AtendimentoService {
         atendimento.setProfissionalResponsavel(profissionalRepository.findById(profissionalId)
                 .orElseThrow(() -> new RuntimeException("Profissional não encontrado!")));
         atendimento.validarCondicoes();
+        if (atendimento instanceof ConsultaEspecializada) {
+            ConsultaEspecializada consulta = (ConsultaEspecializada) atendimento;
+            consulta.validarMotivo();
+        }
         if (atendimento.getSituacao() == null) {
             atendimento.setSituacao(SituacaoConsulta.AGENDADA);
         } else if (atendimento.getSituacao() != SituacaoConsulta.AGENDADA) {
