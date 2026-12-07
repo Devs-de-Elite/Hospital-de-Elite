@@ -33,7 +33,7 @@ class ProcedimentoCirurgicoServiceTest {
 
     @Mock
     private AtendimentoService atendimentoService;
-    
+
     @Mock
     private ProcedimentoCirurgicoRepository procedimentoRepository;
 
@@ -223,8 +223,8 @@ class ProcedimentoCirurgicoServiceTest {
     @Test
     void deveListarProcedimentosRealizadosPeloCirurgiao() {
         when(profissionalRepository.findById(2L)).thenReturn(Optional.of(cirurgiao));
-        when(procedimentoRepository.findByProfissionalResponsavelIdAndSituacao(
-                2L, SituacaoConsulta.CONCLUIDA)).thenReturn(List.of(procedimento));
+        when(procedimentoRepository.findByProfissionalResponsavelAndSituacao(cirurgiao, SituacaoConsulta.CONCLUIDA))
+            .thenReturn(List.of(procedimento));
 
         List<ProcedimentoCirurgico> resultado = procedimentoCirurgicoService.listarRealizados(2L);
 
