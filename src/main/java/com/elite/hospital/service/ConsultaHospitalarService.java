@@ -38,17 +38,17 @@ public class ConsultaHospitalarService {
         this.internacaoService = internacaoService;
     }
 
-    public List<Atendimento> filtrarAtendimentos(String pacienteId, String profissionalId,
+    public List<Atendimento> filtrarAtendimentos(Long pacienteId, Long profissionalId,
                                                 SituacaoConsulta situacao) {
         return filtrar(atendimentoService.listarTodos(), atendimento -> {
-            if (pacienteId != null && !pacienteId.isBlank()) {
+            if (pacienteId != null) {
                 if (atendimento.getPaciente() == null
                         || !pacienteId.equals(atendimento.getPaciente().getId())) {
                     return false;
                 }
             }
 
-            if (profissionalId != null && !profissionalId.isBlank()) {
+            if (profissionalId != null) {
                 if (!profissionalId.equals(idDoProfissional(atendimento))) {
                     return false;
                 }
@@ -102,7 +102,7 @@ public class ConsultaHospitalarService {
                         && (atendimento instanceof ConsultaRotina || atendimento instanceof ConsultaEspecializada));
 
         List<Quarto> quartos = quartoService.listarTodos();
-        Map<String, Integer> ocupacao = ocupacaoDosQuartos();
+        Map<Long, Integer> ocupacao = ocupacaoDosQuartos();
         int quartosDisponiveis = filtrarQuartosComVaga(quartos, ocupacao).size();
         int quartosOcupados = filtrar(quartos, quarto -> ocupacao.getOrDefault(quarto.getId(), 0) > 0).size();
 
@@ -111,11 +111,11 @@ public class ConsultaHospitalarService {
                 contarPorProfissional(atendimentos));
     }
 
-    private List<Quarto> filtrarQuartosComVaga(List<Quarto> quartos, Map<String, Integer> ocupacao) {
+    private List<Quarto> filtrarQuartosComVaga(List<Quarto> quartos, Map<Long, Integer> ocupacao) {
         return filtrar(quartos, quarto -> quarto.possuiVaga(ocupacao.getOrDefault(quarto.getId(), 0)));
     }
 
-    private Map<String, Integer> ocupacaoDosQuartos() {
+    private Map<Long, Integer> ocupacaoDosQuartos() {
         List<Internacao> internacoesAtivas = filtrar(internacaoService.listarTodas(),
                 internacao -> internacao.getSituacao() == SituacaoInternacao.ATIVA);
         return contarPor(internacoesAtivas, internacao -> {
@@ -128,8 +128,8 @@ public class ConsultaHospitalarService {
     }
 
     private List<AtendimentosPorProfissional> contarPorProfissional(List<Atendimento> atendimentos) {
-        Map<String, Integer> totais = contarPor(atendimentos, atendimento -> idDoProfissional(atendimento));
-        Map<String, String> nomes = new HashMap<>();
+        Map<Long, Integer> totais = contarPor(atendimentos, atendimento -> idDoProfissional(atendimento));
+        Map<Long, String> nomes = new HashMap<>();
 
         for (Atendimento atendimento : atendimentos) {
             Profissional profissional = atendimento.getProfissionalResponsavel();
@@ -139,13 +139,13 @@ public class ConsultaHospitalarService {
         }
 
         List<AtendimentosPorProfissional> resultado = new ArrayList<>();
-        for (String id : totais.keySet()) {
+        for (Long id : totais.keySet()) {
             resultado.add(new AtendimentosPorProfissional(id, nomes.get(id), totais.get(id)));
         }
         return resultado;
     }
 
-    private String idDoProfissional(Atendimento atendimento) {
+    private Long idDoProfissional(Atendimento atendimento) {
         Profissional profissional = atendimento.getProfissionalResponsavel();
         if (profissional == null) {
             return null;
@@ -201,10 +201,10 @@ public class ConsultaHospitalarService {
         return resultado;
     }
 
-    private <T> Map<String, Integer> contarPor(List<T> itens, Function<T, String> obterChave) {
-        Map<String, Integer> totais = new HashMap<>();
+    private <T, K> Map<K, Integer> contarPor(List<T> itens, Function<T, K> obterChave) {
+        Map<K, Integer> totais = new HashMap<>();
         for (T item : itens) {
-            String chave = obterChave.apply(item);
+            K chave = obterChave.apply(item);
             if (chave != null) {
                 int quantidade = totais.getOrDefault(chave, 0);
                 totais.put(chave, quantidade + 1);
